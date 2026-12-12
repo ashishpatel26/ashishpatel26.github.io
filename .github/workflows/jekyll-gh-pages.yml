@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _site/index.html
+          cp -r ai-layoff-trap _site/ai-layoff-trap
           touch _site/.nojekyll
 
       - name: Upload Pages artifact

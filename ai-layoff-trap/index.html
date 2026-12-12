@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The AI Layoff Trap — Interactive Research Dashboard</title>
+<meta name="description" content="An animated, interactive walkthrough of 'The AI Layoff Trap' (Hemenway Falk & Tsoukalas, arXiv:2603.20617): why competitive firms over-automate, who loses, and which policies fix it.">
+<meta property="og:title" content="The AI Layoff Trap — Interactive Research Dashboard">
+<meta property="og:description" content="Why rational firms race to automate past the point that hurts everyone. Explore the model, the equilibrium, the welfare loss and the policy fix.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ashishpatel26.github.io/ai-layoff-trap/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23050506'/><rect x='7' y='7' width='8' height='8' rx='2' fill='%237c84ff'/><rect x='17' y='17' width='8' height='8' rx='2' fill='%23ff5a4e'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="dot"></span>The AI Layoff Trap</a>
+    <ul>
+      <li><a class="chap" href="#paradox">01 Paradox</a></li>
+      <li><a class="chap" href="#model">02 Model</a></li>
+      <li><a class="chap" href="#equilibrium">03 Equilibrium</a></li>
+      <li><a class="chap" href="#landscape">04 Landscape</a></li>
+      <li><a class="chap" href="#dilemma">05 Dilemma</a></li>
+      <li><a class="chap" href="#welfare">06 Welfare</a></li>
+      <li><a class="chap" href="#policy">07 Policy</a></li>
+      <li><a class="chap" href="#extensions">08 Stress tests</a></li>
+      <li><a class="chap" href="#ge">09 GE</a></li>
+      <li><a class="chap" href="#implications">10 So what</a></li>
+    </ul>
+  </div>
+  <div class="progress" id="progress"></div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <canvas id="heroCanvas"></canvas>
+  <div class="wrap hero-grid"><div class="hero-text">
+    <div class="eyebrow rv">Interactive research dashboard · arXiv:2603.20617 · econ.TH</div>
+    <h1 class="rv d1">The AI<br><span class="glitch">Layoff Trap</span></h1>
+    <p class="dek rv d2">Every firm can see the cliff: laid-off workers stop being customers. Each one drives toward it anyway. This is the story of why foresight is not enough, who pays, and the one policy that closes the gap.</p>
+    <div class="byline rv d3">
+      <span>Paper by <b>Brett Hemenway Falk</b> (UPenn) &amp; <b>Gerry Tsoukalas</b> (Oxford · Boston U.)</span>
+      <span>v4 · 21 Nov 2026 · first version 2 Mar 2026</span>
+    </div>
+    <div class="cta rv d4">
+      <a class="btn primary" href="#paradox">Start the story ↓</a>
+      <a class="btn" href="#equilibrium">Jump to the simulator</a>
+      <a class="btn" href="https://arxiv.org/abs/2603.20617" target="_blank" rel="noopener">Read the paper ↗</a>
+    </div>
+  </div><div id="simBox" aria-hidden="true"></div></div>
+  <div class="hero-legend" aria-hidden="true">
+    <div style="color:var(--ink);margin-bottom:6px">LIVE · sector of <span id="hlN">7</span> firms</div>
+    <div class="row"><i style="background:#cdd2db"></i>human task (earns w, spends λw)</div>
+    <div class="row"><i style="background:var(--accent)"></i>automated task (AI cost c)</div>
+    <div class="row"><i style="background:var(--trap)"></i>lost customer spending</div>
+    <div class="row" style="margin-top:8px">automation ᾱ <b id="hlA" style="margin-left:auto;color:var(--ink)">0%</b></div>
+    <div class="row">sector demand <b id="hlD" style="margin-left:auto;color:var(--ink)">100%</b></div>
+    <div class="meter"><span id="hlM" style="width:100%"></span></div>
+  </div>
+  <div class="scrollhint">SCROLL</div>
+</header>
+
+<div class="ticker" aria-label="Key facts">
+  <div class="ticker-track" id="tickerTrack">
+    <span><b>&gt;1,000,000</b>U.S. job cuts announced in 2025</span>
+    <span><b class="r">~55,000</b>of them explicitly blamed on AI</span>
+    <span><b>~½</b>of Block's ~10,000 staff cut, Feb 2026</span>
+    <span><b class="r">~1 in 5</b>announced cuts cite AI (Jan–Sep 2026) — now the top reason</span>
+    <span><b>~80%</b>of U.S. workers hold LLM-exposed jobs</span>
+    <span><b class="r">2×</b>competitive automation vs. the cooperative rate (illustrative)</span>
+    <span><b>1 of 6</b>policies tested fully fixes the externality</span>
+    <span><b class="r">0 of 5</b>model extensions eliminate it</span>
+  </div>
+</div>
+
+<!-- ================= 01 PARADOX ================= -->
+<section class="ch" id="paradox">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="ch-num rv">01</div>
+      <div>
+        <div class="eyebrow trap rv">The paradox</div>
+        <h2 class="rv d1">If the cliff is visible, <i>why race toward it?</i></h2>
+        <p class="lede rv d2">Workers are also customers. When a firm replaces them with AI and their income isn't fully replaced, they stop buying — from every firm in the sector. Rational, forward-looking firms should brake. The paper shows they won't.</p>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1.35fr 1fr;gap:24px">
+      <div class="panel rv">
+        <div class="panel-title"><h4>The demand leak — one firm automates, everyone pays</h4><small>animated · hover nodes</small></div>
+        <div class="loopwrap"><svg id="loopSvg" class="chart" viewBox="0 0 640 420"></svg></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>cost saving (kept by the automating firm)</span><span><i style="background:var(--trap)"></i>lost spending (shared by all N firms)</span></div>
+      </div>
+      <div class="rv d2">
+        <h4 class="k">The evidence the paper opens with</h4>
+        <div class="tl">
+          <div class="ev"><div class="when">2025 · U.S.</div><div class="what">More than a million announced job cuts<small>About 55,000 explicitly attributed to AI — Amazon, Salesforce and IBM among firms naming it for support, HR and management cuts.</small></div></div>
+          <div class="ev"><div class="when">SEP 2025 · Salesforce</div><div class="what">≈4,000 customer-support roles cut as AI adopted</div></div>
+          <div class="ev r"><div class="when">FEB 2026 · Block</div><div class="what">Nearly half of a ~10,000-person workforce let go<small>The CEO said AI made many roles unnecessary and predicted most companies would reach the same conclusion within a year.</small></div></div>
+          <div class="ev r"><div class="when">JAN–SEP 2026 · Challenger</div><div class="what">AI becomes the most-cited reason for cuts<small>Named in roughly one fifth of announced layoffs.</small></div></div>
+          <div class="ev"><div class="when">Exposure</div><div class="what">~80% of U.S. workers have LLM-exposed tasks<small>Eloundou et al. (2024), Science.</small></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g3 mt48">
+      <div class="card glow rv"><h4 class="k">Research question 1</h4><h5>When is foresight enough?</h5><p>Under what conditions do rationality and perfect information stop competitive over-automation?</p></div>
+      <div class="card glow rv d1"><h4 class="k">Research question 2</h4><h5>How big is the distortion?</h5><p>What sets the size of the gap between what firms do and what would be collectively best?</p></div>
+      <div class="card glow rv d2"><h4 class="k">Research question 3</h4><h5>Which policy actually works?</h5><p>Retraining, UBI, capital taxes, worker equity, bargaining or an automation tax — which corrects the margin?</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 MODEL ================= -->
+<section class="ch" id="model">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="ch-num rv">02</div>
+      <div>
+        <div class="eyebrow rv">The model</div>
+        <h2 class="rv d1">A task-based economy, <i>turned toward the product market</i></h2>
+        <p class="lede rv d2">Inspired by Acemoglu &amp; Restrepo (2018), but instead of asking how labor markets rebalance, the model asks what happens to sales when displaced workers' spending disappears. It is deliberately stripped down so the demand cliff is visible to every firm.</p>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 1.25fr;gap:24px">
+      <div class="panel rv">
+        <h4 class="k">Parameters</h4>
+        <div class="param"><div class="sym">N</div><div><b>Symmetric firms (N ≥ 2)</b><span>Each owns L task-positions and sells the same good.</span></div></div>
+        <div class="param"><div class="sym">α<sub>i</sub></div><div><b>Automation rate ∈ [0,1]</b><span>Share of tasks given to AI — equivalently, share of workforce laid off.</span></div></div>
+        <div class="param"><div class="sym">c, w</div><div><b>AI cost vs wage per task</b><span>0 ≤ c ≤ w. Cost saving per task s = w − c.</span></div></div>
+        <div class="param"><div class="sym">k</div><div><b>Integration friction</b><span>Convex cost (k/2)Lα²: each further task is harder to automate.</span></div></div>
+        <div class="param"><div class="sym">λ</div><div><b>Workers' sectoral spending share</b><span>Owners spend 0 in the sector in the baseline (MPC asymmetry).</span></div></div>
+        <div class="param"><div class="sym">η</div><div><b>Income replacement</b><span>Share of displaced wages recovered via re-employment or transfers.</span></div></div>
+        <div class="param"><div class="sym">ℓ</div><div><b>Demand loss per automated task</b><span>ℓ = λ(1−η)w — the spending that vanishes.</span></div></div>
+        <div class="param"><div class="sym">A</div><div><b>Autonomous demand</b><span>Spending from outside the sector (where UBI would enter).</span></div></div>
+      </div>
+      <div>
+        <div class="eq rv"><span class="tag">(1) cost</span>$$C_i(\alpha_i)=L\big[\alpha_i c+(1-\alpha_i)w\big]+\tfrac{k}{2}L\alpha_i^2$$</div>
+        <div class="eq rv d1"><span class="tag">(2) demand</span>$$D=A+\lambda wLN-\ell LN\bar\alpha,\qquad \ell:=\lambda(1-\eta)w$$</div>
+        <div class="eq rv d2"><span class="tag">(4) revenue</span>$$\text{Rev}_i=\frac{D}{N}=\frac{A}{N}+\lambda wL-\ell L\bar\alpha$$</div>
+        <div class="eq trap rv d3"><span class="tag">(6) the crux</span>$$\pi_i=\Pi_0+L\alpha_i\Big(s-\frac{\ell}{N}-\frac{k}{2}\alpha_i\Big)-\frac{\ell L}{N}\sum_{j\ne i}\alpha_j$$</div>
+        <div class="callout trap rv mt16"><p><b>Read the crux:</b> firm <i>i</i> keeps the whole saving <b>s</b> per task but feels only <b>ℓ/N</b> of the lost demand. Rivals' choices enter as a separate term that doesn't depend on α<sub>i</sub> — so each firm's best move ignores what others do. That is a strictly dominant strategy.</p></div>
+      </div>
+    </div>
+
+    <h3 class="sub rv">The 1/N split, animated</h3>
+    <p class="prose rv">Each pulse is one automated task. The saving flows back to the automating firm; the lost spending is sliced N ways. Drag N and watch how little of its own damage the firm feels.</p>
+    <div class="panel mt24 rv">
+      <div class="grid" style="grid-template-columns:260px 1fr;gap:24px;align-items:center" id="splitGrid">
+        <div class="controls">
+          <div class="ctl"><label>Firms N <span class="v" id="spNv">7</span></label><input type="range" id="spN" min="1" max="20" step="1" value="7"></div>
+          <div class="ctl"><label>Saving s <span class="v" id="spSv">0.70</span></label><input type="range" id="spS" min="0.05" max="1" step="0.01" value="0.70"></div>
+          <div class="ctl"><label>Demand loss ℓ <span class="v" id="spLv">0.35</span></label><input type="range" id="spL" min="0.05" max="1" step="0.01" value="0.35"></div>
+          <div class="callout"><p>Firm 1 feels <b class="tc" id="spFeel">0.050</b> of loss vs <b class="ac" id="spGain">0.70</b> gain → <b id="spVerdict">automate</b>. Society loses <b class="tc" id="spTot">0.35</b>.</p></div>
+        </div>
+        <svg id="splitSvg" class="chart" viewBox="0 0 700 330"></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 EQUILIBRIUM ================= -->
+<section class="ch" id="equilibrium">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="ch-num rv">03</div>
+      <div>
+        <div class="eyebrow rv">Proposition 1 · equilibrium simulator</div>
+        <h2 class="rv d1">The over-automation <i>wedge</i></h2>
+        <p class="lede rv d2">Firms automate only once the market is fragmented enough that their own slice of the demand loss, ℓ/N, drops below the saving s. Past that threshold, the Nash rate pulls away from the cooperative optimum — and the gap widens with every extra competitor.</p>
+      </div>
+    </div>
+
+    <div class="grid g3 rv">
+      <div class="eq"><span class="tag">threshold</span>$$N^*=\frac{\ell}{s}=\frac{\lambda(1-\eta)w}{w-c}$$</div>
+      <div class="eq trap"><span class="tag">Nash</span>$$\alpha^{NE}=\min\!\Big(\tfrac{s-\ell/N}{k},1\Big)$$</div>
+      <div class="eq coop"><span class="tag">cooperative</span>$$\alpha^{CO}=\min\!\Big(\max\!\big(0,\tfrac{s-\ell}{k}\big),1\Big)$$</div>
+    </div>
+
+    <div class="split mt24">
+      <div class="panel sticky-side rv">
+        <div class="panel-title"><h4>Parameters</h4><button class="play" id="eqPlay">▶ animate N</button></div>
+        <div class="controls">
+          <div class="ctl"><label>AI cost / wage &nbsp;c/w <span class="v" id="vCW">0.30</span></label><input type="range" id="cw" min="0" max="0.99" step="0.01" value="0.30"></div>
+          <div class="ctl"><label>Worker spend share λ <span class="v" id="vLam">0.50</span></label><input type="range" id="lam" min="0.05" max="1" step="0.01" value="0.50"></div>
+          <div class="ctl"><label>Income replacement η <span class="v" id="vEta">0.30</span></label><input type="range" id="eta" min="0" max="1" step="0.01" value="0.30"></div>
+          <div class="ctl"><label>Integration friction k <span class="v" id="vK">1.00</span></label><input type="range" id="kk" min="0.2" max="3" step="0.05" value="1"></div>
+          <div class="ctl"><label>Number of firms N <span class="v" id="vN">7</span></label><input type="range" id="nn" min="1" max="40" step="1" value="7"></div>
+          <div class="seg" id="presets"><button data-p="base" class="on">Paper baseline</button><button data-p="cheap">Cheap AI</button><button data-p="retrain">Strong retraining</button><button data-p="mono">Monopoly</button></div>
+          <small class="dim">w normalized to 1. Baseline (c/w = 0.30, λ = 0.5, η = 0.30, k = 1) is the paper's illustrative case.</small>
+        </div>
+      </div>
+      <div>
+        <div class="grid g4">
+          <div class="kpi trap rv"><div class="lab">Nash rate α<sup>NE</sup></div><div class="val" id="kNE">—</div><div class="note">what firms do</div><div class="bar" id="bNE"></div></div>
+          <div class="kpi coop rv d1"><div class="lab">Cooperative α<sup>CO</sup></div><div class="val" id="kCO">—</div><div class="note">what maximizes joint profit</div><div class="bar" id="bCO"></div></div>
+          <div class="kpi acc rv d2"><div class="lab">Wedge</div><div class="val" id="kW">—</div><div class="note" id="kWn">over-automation</div><div class="bar" id="bW"></div></div>
+          <div class="kpi amb rv d3"><div class="lab">Threshold N*</div><div class="val" id="kNs">—</div><div class="note" id="kNsn">firms needed to trigger</div><div class="bar" id="bNs"></div></div>
+        </div>
+        <div class="panel mt16 rv">
+          <div class="panel-title"><h4>Automation rate vs number of competitors</h4><small>shaded = over-automation wedge</small></div>
+          <svg id="eqChart" class="chart" viewBox="0 0 760 360"></svg>
+          <div class="legend"><span><i style="background:var(--trap)"></i>α<sup>NE</sup>(N)</span><span><i style="background:var(--coop)"></i>α<sup>CO</sup></span><span><i style="background:var(--amber)"></i>N* threshold</span><span><i style="background:var(--accent)"></i>your N</span></div>
+        </div>
+        <div class="grid g3 mt16">
+          <div class="kpi rv"><div class="lab">Corrective tax τ*</div><div class="val am" id="kTau" style="font-size:40px">—</div><div class="note">= ℓ(1 − 1/N) per task</div></div>
+          <div class="kpi rv d1"><div class="lab">Worker income at Nash</div><div class="val tc" id="kWI" style="font-size:40px">—</div><div class="note">vs cooperative benchmark</div></div>
+          <div class="kpi rv d2"><div class="lab">Owner surplus loss</div><div class="val tc" id="kDWL" style="font-size:40px">—</div><div class="note">per firm, (k/2)·L·wedge²</div></div>
+        </div>
+        <div class="callout mt16 rv" id="eqStory"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 LANDSCAPE ================= -->
+<section class="ch" id="landscape">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="ch-num rv">04</div>
+      <div>
+        <div class="eyebrow rv">Figure 1, rebuilt live</div>
+        <h2 class="rv d1">Mapping the wedge <i>across the parameter space</i></h2>
+        <p class="lede rv d2">Each cell computes α<sup>NE</sup> − α<sup>CO</sup>. Below the dashed N* curve, no firm automates. The dominant pattern: the wedge deepens as the market fragments. Hover any cell for the exact value.</p>
+      </div>
+    </div>
+    <div class="grid g3">
+      <div class="panel rv"><div class="panel-title"><h4>(a) Firms × saving s</h4><small>λ=0.5, η=0, k=1</small></div><svg id="hmA" class="chart" viewBox="0 0 360 330"></svg></div>
+      <div class="panel rv d1"><div class="panel-title"><h4>(b) Firms × loss ℓ</h4><small>c=0.6, η=0, k=1</small></div><svg id="hmB" class="chart" viewBox="0 0 360 330"></svg></div>
+      <div class="panel rv d2"><div class="panel-title"><h4>(c) Firms × replacement η</h4><small>c=0.6, λ=1, k=1</small></div><svg id="hmC" class="chart" viewBox="0 0 360 330"></svg></div>
+    </div>
+    <div class="legend rv" style="align-items:center"><span>wedge&nbsp;</span><svg width="260" height="14" id="hmLegend"></svg><span class="mono">0 → ≥0.50</span><span style="margin-left:18px"><i style="background:var(--amber)"></i>N = N* boundary</span><button class="play" id="hmPlay" style="margin-left:auto">▶ sweep k</button><span class="mono" id="hmK">k = 1.00</span></div>
+    <div class="grid g3 mt32">
+      <div class="card rv"><h5>More competition → more distortion</h5><p>Against standard intuition, competition doesn't discipline here: it dilutes each firm's share of the loss. A monopolist (N = 1) fully internalizes it.</p></div>
+      <div class="card rv d1"><h5>Cheaper AI → bigger trigger zone</h5><p>As c → 0, N* → λ(1−η) ≤ 1, so virtually any market with two or more firms enters the automation region.</p></div>
+      <div class="card rv d2"><h5>Non-monotone seams</h5><p>The visible ridges come from the regime switch at s = ℓ, where the cooperative optimum jumps from zero to an interior rate.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 DILEMMA ================= -->
+<section class="ch" id="dilemma">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="ch-num rv">05</div>
+      <div>
+        <div class="eyebrow trap rv">Corollary 1 · frictionless limit (k = 0)</div>
+        <h2 class="rv d1">A <i>Prisoner's Dilemma</i> with N players</h2>
+        <p class="lede rv d2">Remove integration frictions and the choice is all-or-nothing. When the saving per task is smaller than the demand it destroys (s &lt; ℓ) but larger than each firm's own slice (ℓ/N), every firm automates fully — and every firm ends up poorer than if all had held back.</p>
+      </div>
+    </div>
+    <div class="split">
+      <div class="panel rv">
+        <h4 class="k">Payoffs relative to Π₀ (per task-position)</h4>
+        <div class="controls">
+          <div class="ctl"><label>Saving s <span class="v" id="pdSv">0.40</span></label><input type="range" id="pdS" min="0.05" max="1" step="0.01" value="0.40"></div>
+          <div class="ctl"><label>Demand loss ℓ <span class="v" id="pdLv">0.60</span></label><input type="range" id="pdL" min="0.05" max="1" step="0.01" value="0.60"></div>
+          <div class="ctl"><label>Firms N <span class="v" id="pdNv">7</span></label><input type="range" id="pdN" min="2" max="20" step="1" value="7"></div>
+        </div>
+        <div class="callout trap mt16" id="pdStory"></div>
+        <div class="mt16"><div class="lab mono dim" style="font-size:11px">DEADWEIGHT LOSS · N·L·(ℓ − s)</div><div class="big-readout tc" id="pdDWL">—</div></div>
+      </div>
+      <div class="rv d1">
+        <div class="pd" id="pdGrid">
+          <div></div><div class="hd">Everyone else restrains</div><div class="hd">Everyone else automates</div>
+          <div class="rh">You restrain</div>
+          <div class="cell" id="c00"><div class="pay">—</div><div class="cap">mutual restraint</div></div>
+          <div class="cell" id="c01"><div class="pay">—</div><div class="cap">you absorb rivals' damage, no saving</div></div>
+          <div class="rh">You automate</div>
+          <div class="cell" id="c10"><div class="pay">—</div><div class="cap">you defect: full saving, 1/N of the loss</div></div>
+          <div class="cell" id="c11"><div class="pay">—</div><div class="cap">the trap: everyone automates</div></div>
+        </div>
+        <svg id="pdArrows" class="chart mt16" viewBox="0 0 640 120"></svg>
+        <p class="prose mt16" style="font-size:15px">Because automating is <b>strictly dominant</b> — best whatever rivals do — talk is cheap. Even if every CEO agrees restraint raises profits, each one's best move is unchanged. This is a true externality, not a coordination failure that communication could fix.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 WELFARE ================= -->
+<section class="ch" id="welfare">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="ch-num rv">06</div>
+      <div>
+        <div class="eyebrow rv">Proposition 2 · Figure 2, rebuilt</div>
+        <h2 class="rv d1">Not a transfer. <i>A loss for both sides.</i></h2>
+        <p class="lede rv d2">One might read layoffs as shifting income from workers to owners. The model says otherwise: at the Nash rate, worker income and owner profit are both below the cooperative benchmark. The Nash outcome is Pareto-dominated.</p>
+      </div>
+    </div>
+    <div class="grid g3">
+      <div class="panel rv"><div class="panel-title"><h4>(a) Payoffs vs automation</h4><small>1 = cooperative level</small></div><svg id="wA" class="chart" viewBox="0 0 360 300"></svg><div class="legend"><span><i style="background:var(--accent)"></i>owner surplus K</span><span><i style="background:var(--amber)"></i>worker income W</span></div></div>
+      <div class="panel rv d1"><div class="panel-title"><h4>(b) Factor payoff frontier</h4><small>Nash sits southwest</small></div><svg id="wB" class="chart" viewBox="0 0 360 300"></svg><div class="legend"><span><i style="background:var(--coop)"></i>α<sup>CO</sup></span><span><i style="background:var(--trap)"></i>α<sup>NE</sup></span></div></div>
+      <div class="panel rv d2"><div class="panel-title"><h4>(c) Planner rate vs worker weight μ</h4><small>drag μ</small></div><svg id="wC" class="chart" viewBox="0 0 360 300"></svg><div class="ctl mt8"><label>Worker weight μ <span class="v" id="muV">0.00</span></label><input type="range" id="mu" min="0" max="0.6" step="0.01" value="0"></div></div>
+    </div>
+    <div class="grid g4 mt16">
+      <div class="kpi coop rv"><div class="lab">Owner surplus at Nash</div><div class="val" id="wk1">—</div><div class="note">of cooperative level</div></div>
+      <div class="kpi trap rv d1"><div class="lab">Worker income at Nash</div><div class="val" id="wk2">—</div><div class="note">of cooperative level</div></div>
+      <div class="kpi acc rv d2"><div class="lab">Planner α<sup>SP</sup>(μ)</div><div class="val" id="wk3">—</div><div class="note">vs α<sup>NE</sup> = 0.65</div></div>
+      <div class="kpi amb rv d3"><div class="lab">Surplus loss S(μ)</div><div class="val" id="wk4">—</div><div class="note">(1−μ)NLk/2 · gap²</div></div>
+    </div>
+    <div class="eq amb mt24 rv"><span class="tag">(9) decomposition</span>$$\underbrace{\alpha^{NE}-\alpha^{SP}(\mu)}_{\text{total wedge}}=\underbrace{\frac{\ell(1-1/N)}{k}}_{\text{demand externality}}+\underbrace{\frac{\mu\,\ell}{\lambda(1-\mu)k}}_{\text{distributional premium}}$$</div>
+    <p class="prose mt16 rv">The first term exists even if the planner gives workers <b>zero</b> weight — over-automation hurts profits themselves. The second grows without bound as μ → 1. Settings: w = L = 1, c = 0.30, λ = 0.5, η = 0.30, N = 7, k = 1, A = 10.</p>
+  </div>
+</section>
+
+<!-- ================= EDITORIAL BAND ================= -->
+<div class="paperband" id="band">
+  <div class="wrap">
+    <span class="kicker">The verdict</span>
+    <blockquote>Each firm reaps the full saving from its own layoffs — <span class="hl">but bears only a sliver of the demand it destroys.</span> No firm can afford to be the one that holds back.</blockquote>
+    <div class="src">Our summary of the paper's central argument, §6 Discussion.</div>
+    <div class="cols">
+      <div><b class="cnt" data-to="2" data-suf="×">0</b><p>Competitive firms automate at twice the cooperative rate in the illustrative interior case (c/w = 0.30, λ = 0.5, η = 0.30, N → ∞).</p></div>
+      <div><b class="cnt" data-to="1" data-suf=" / 6">0</b><p>Only the Pigouvian automation tax, among six instruments, fully corrects the externality.</p></div>
+      <div><b class="cnt" data-to="0" data-suf=" / 5">0</b><p>None of five generalizations — better AI, free entry, flexible wages, owner spending, imperfect competition — eliminates it.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 07 POLICY ================= -->
+<section class="ch" id="policy">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="ch-num rv">07</div>
+      <div>
+        <div class="eyebrow rv">Section 4 · policy lab</div>
+        <h2 class="rv d1">Six instruments. <i>One margin.</i></h2>
+        <p class="lede rv d2">The externality lives in the per-task automation decision. Instruments that only change profit <em>levels</em> can cushion losses but cannot move that margin. Pick an instrument and drag its lever.</p>
+      </div>
+    </div>
+
+    <div class="seg rv" id="polTabs">
+      <button data-k="eta" class="on">Upskilling (η)</button><button data-k="ubi">UBI (A)</button><button data-k="tax">Capital tax (t)</button><button data-k="eq">Worker equity (ε)</button><button data-k="coal">Coalition (M)</button><button data-k="tau">Automation tax (τ)</button>
+    </div>
+    <div class="split mt24">
+      <div class="panel rv">
+        <h4 class="k" id="polName">Upskilling / retraining</h4>
+        <div class="ctl"><label id="polLab">Income replacement η <span class="v" id="polV">0.30</span></label><input type="range" id="polR" min="0" max="1" step="0.01" value="0.3"></div>
+        <p class="mt16" style="font-size:14px;color:var(--muted)" id="polDesc"></p>
+        <div class="mt16"><div class="mono dim" style="font-size:11px">WEDGE CLOSED</div><div class="big-readout" id="polClosed">0%</div></div>
+        <div class="mt8" id="polVerdict"></div>
+      </div>
+      <div class="panel rv d1">
+        <div class="panel-title"><h4>Automation rates under the policy</h4><small>baseline s = 0.70, ℓ = 0.35, N = 7, k = 1</small></div>
+        <svg id="polChart" class="chart" viewBox="0 0 760 300"></svg>
+        <div class="eq mt16" id="polEq" style="margin-bottom:0"></div>
+      </div>
+    </div>
+
+    <h3 class="sub rv">Table 1 — the scorecard</h3>
+    <div class="panel tscroll rv">
+      <table class="t">
+        <thead><tr><th>Instrument</th><th>§</th><th>Changes N*?</th><th>Changes wedge?</th><th>Fixes externality?</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Upskilling / retraining (η)</td><td class="mono">4.1</td><td><span class="pill y">Yes</span></td><td><span class="pill y">Yes</span></td><td><span class="pill p">Partially</span></td><td>Shrinks ℓ; closes only at η = 1, the edge where the loss vanishes.</td></tr>
+          <tr><td>Universal Basic Income (A)</td><td class="mono">4.2</td><td><span class="pill n">No</span></td><td><span class="pill n">No</span></td><td><span class="pill n">No</span></td><td>Raises the profit floor Π₀; drops out of the first-order condition.</td></tr>
+          <tr><td>Capital income tax (t)</td><td class="mono">4.3</td><td><span class="pill n">No</span></td><td><span class="pill n">No</span></td><td><span class="pill n">No</span></td><td>Scales profit by (1−t); cancels from the optimum. Not a robot tax.</td></tr>
+          <tr><td>Worker equity (ε)</td><td class="mono">4.4</td><td><span class="pill y">Yes</span></td><td><span class="pill y">Yes</span></td><td><span class="pill p">Partially</span></td><td>Would need ε = 1/λ &gt; 1. And firms won't adopt it voluntarily (Cor. 3).</td></tr>
+          <tr><td>Coasean bargaining (M &lt; N)</td><td class="mono">4.5</td><td><span class="pill g">Members only</span></td><td><span class="pill p">Partially</span></td><td><span class="pill n">No</span></td><td>Only the grand coalition works; not self-enforcing, α not contractible.</td></tr>
+          <tr><td>Pigouvian automation tax (τ)</td><td class="mono">4.6</td><td><span class="pill y">Yes</span></td><td><span class="pill y">Yes</span></td><td><span class="pill y">Yes</span></td><td>τ* = ℓ(1 − 1/N) ≈ λ(1−η)w for large N — sector-level observables.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub rv">The virtuous loop of the automation tax</h3>
+    <div class="grid" style="grid-template-columns:1.2fr 1fr;gap:24px">
+      <div class="panel rv"><svg id="taxLoop" class="chart" viewBox="0 0 600 360"></svg></div>
+      <div class="rv d1">
+        <div class="card"><h5>Revenue → retraining → higher η</h5><p>Retraining raises income replacement, which lowers ℓ, which lowers next period's τ*. The tax can be self-limiting and transitional.</p></div>
+        <div class="card mt16"><h5>Measurement</h5><p>The rate needs only sector-level data; levying it needs firm-level automation data — reporting, payroll, procurement audits. Because welfare loss is quadratic in the wedge, even an imprecise tax gives a first-order gain.</p></div>
+        <div class="card mt16"><h5>Offshoring risk</h5><p>A unilateral tax could push adoption abroad — an argument for multilateral coordination or border adjustment, as in carbon policy.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 08 EXTENSIONS ================= -->
+<section class="ch" id="extensions">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="ch-num rv">08</div>
+      <div>
+        <div class="eyebrow rv">Section 5 · stress tests</div>
+        <h2 class="rv d1">Does anything <i>make it go away?</i></h2>
+        <p class="lede rv d2">Better AI, free entry, falling wages, owners who spend, richer competition. Each is a natural objection. Each moves the magnitude; none removes the mechanism.</p>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="panel rv">
+        <div class="panel-title"><h4>5.1 · The Red Queen: better AI widens the wedge</h4><small>Prop. 6</small></div>
+        <svg id="exRQ" class="chart" viewBox="0 0 520 280"></svg>
+        <div class="ctl mt8"><label>AI output per task φ <span class="v" id="phiV">1.00</span></label><input type="range" id="phi" min="1" max="1.4" step="0.005" value="1"></div>
+        <p class="mt8" style="font-size:13.5px;color:var(--subtle)">Each firm sees a market-share gain from out-automating rivals. At the symmetric equilibrium those gains cancel — but the extra automation stays. The efficient rate doesn't move because spending, not output, sets revenue.</p>
+      </div>
+      <div class="panel rv d1">
+        <div class="panel-title"><h4>5.2 · Free entry: the threat of automation as a barrier</h4><small>Prop. 7 · k = 0, λ = 1</small></div>
+        <svg id="exFE" class="chart" viewBox="0 0 520 280"></svg>
+        <div class="ctl mt8"><label>Entry cost κ <span class="v" id="kapV">1.00</span></label><input type="range" id="kap" min="0.3" max="4" step="0.01" value="1"></div>
+        <p class="mt8" style="font-size:13.5px;color:var(--subtle)" id="feText"></p>
+      </div>
+      <div class="panel rv">
+        <div class="panel-title"><h4>5.3 · Endogenous wages: a Pyrrhic brake</h4><small>Prop. 9</small></div>
+        <svg id="exW" class="chart" viewBox="0 0 520 280"></svg>
+        <p class="mt8" style="font-size:13.5px;color:var(--subtle)">As automation pushes wages down, s = w − c shrinks faster than ℓ = λ(1−η)w, so N* rises. But the share of loss each firm internalizes is a property of market structure, not prices. The race stops only if wages fall toward the machine cost — demand pain reappears as depressed pay.</p>
+      </div>
+      <div class="panel rv d1">
+        <div class="panel-title"><h4>5.4 · Capital-income recycling</h4><small>Prop. 10</small></div>
+        <svg id="exCR" class="chart" viewBox="0 0 520 280"></svg>
+        <div class="ctl mt8"><label>Owners' sectoral spending η̂ <span class="v" id="ehV">0.00</span></label><input type="range" id="eh" min="0" max="0.99" step="0.01" value="0"></div>
+        <p class="mt8" style="font-size:13.5px;color:var(--subtle)">Firms behave as if facing N̂ = N(1−η̂) + η̂ rivals. The wedge narrows but never closes for η̂ &lt; 1 while both rates are interior.</p>
+      </div>
+    </div>
+
+    <div class="panel tscroll mt24 rv">
+      <table class="t">
+        <thead><tr><th>Extension</th><th>§</th><th>Modifies N*?</th><th>Wedge effect</th><th>Eliminates externality?</th></tr></thead>
+        <tbody>
+          <tr><td>AI productivity (φ &gt; 1)</td><td class="mono">5.1</td><td>Yes (lowers)</td><td><span class="pill n">Widens</span></td><td><span class="pill n">No</span></td></tr>
+          <tr><td>Endogenous entry</td><td class="mono">5.2</td><td>No</td><td><span class="pill n">Persists (can widen)</span></td><td><span class="pill n">No</span></td></tr>
+          <tr><td>Endogenous wages</td><td class="mono">5.3</td><td>Yes (raises)</td><td><span class="pill p">Narrows (interior)</span></td><td><span class="pill n">No</span></td></tr>
+          <tr><td>Capital-income recycling (η̂ &gt; 0)</td><td class="mono">5.4</td><td>Yes (raises when ℓ &gt; s)</td><td><span class="pill p">Narrows</span></td><td><span class="pill p">Partially</span></td></tr>
+          <tr><td>Imperfect competition / CES tasks</td><td class="mono">5.5</td><td>n/a</td><td><span class="pill g">Can widen or narrow</span></td><td><span class="pill n">No</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout trap mt16 rv"><p><b>A UBI side effect:</b> by raising autonomous demand, UBI lifts per-firm profit and attracts entrants. More firms means a larger Nash rate — a cushion for displacement that can widen the very externality causing it.</p></div>
+  </div>
+</section>
+
+<!-- ================= 09 GE ================= -->
+<section class="ch" id="ge">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="ch-num rv">09</div>
+      <div>
+        <div class="eyebrow rv">Appendix B · general equilibrium</div>
+        <h2 class="rv d1">Does it survive <i>when every household is counted?</i></h2>
+        <p class="lede rv d2">In a frictionless economy, lost spending would be reabsorbed by lower prices or interest rates. The appendix builds a two-date economy where workers can't borrow, the interest rate has a floor and sector prices are set by inherited contracts. Firms maximize owners' consumption utility and anticipate everything.</p>
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:1.3fr 1fr;gap:24px">
+      <div class="panel rv">
+        <div class="panel-title"><h4>Table B.1 — Nash vs coordinated restraint</h4><small>N=7, w=0.8, c=0.1 · existence example, not a calibration</small></div>
+        <svg id="geChart" class="chart" viewBox="0 0 640 380"></svg>
+        <div class="legend"><span><i style="background:var(--trap)"></i>Nash</span><span><i style="background:var(--coop)"></i>Coordinated</span></div>
+      </div>
+      <div>
+        <div class="panel rv d1">
+          <h4 class="k">Output as share of capacity</h4>
+          <svg id="geCap" class="chart" viewBox="0 0 400 200"></svg>
+        </div>
+        <div class="callout coop mt16 rv d2"><p><b>Result (Prop. B.1):</b> every operating owner strictly prefers restraint. A balanced terminal transfer (≈0.0359) to outside owners makes restraint a <b>Pareto improvement</b> — each owner group gains ≈0.034 utility; workers gain ≈0.973.</p></div>
+        <div class="card mt16 rv d3"><h5>What the result relies on</h5><p>Borrowing-constrained workers · an interest-rate floor · installation spending leaving the sector · θ<sub>W</sub>w &gt; c (the GE twin of ℓ &gt; 0). Relax them and the loss can shrink or reverse.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 10 IMPLICATIONS ================= -->
+<section class="ch" id="implications">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="ch-num rv">10</div>
+      <div>
+        <div class="eyebrow rv">Section 4.7 &amp; 6 · so what?</div>
+        <h2 class="rv d1">From transition <i>to the post-labor limit</i></h2>
+        <p class="lede rv d2">The prescription depends on where the economy sits on the automation path. During the transition the problem is allocative. Once AI dominates labor, it becomes distributional.</p>
+      </div>
+    </div>
+    <div class="panel rv"><svg id="phaseSvg" class="chart" viewBox="0 0 1100 300"></svg></div>
+
+    <div class="grid g3 mt24">
+      <div class="card glow rv"><h4 class="k">Where to look</h4><h5>Fragmented industries with the best AI</h5><p>Not dominant tech giants: the model points to many-firm sectors deploying highly capable AI (Props. 1 &amp; 6).</p></div>
+      <div class="card glow rv d1"><h4 class="k">Empirical signature</h4><h5>Profit erosion amid mass layoffs</h5><p>Cost-cutting tech should raise profits. Falling profits alongside layoffs and weaker sector spending — not price pass-through or an outside shock — would be hard to explain without the externality.</p></div>
+      <div class="card glow rv d2"><h4 class="k">Test beds</h4><h5>Support · software services · back office</h5><p>Customer support (e.g. Salesforce), autonomous coding pilots (e.g. Goldman Sachs), and back-office work at competing banks, where regulatory reporting exposes revenue.</p></div>
+    </div>
+
+    <h3 class="sub rv">Scope &amp; honest limits</h3>
+    <div class="grid g2">
+      <div class="card rv"><h5>Likely understated</h5><p>One sector understates spillovers: layoffs cut spending across sectors and platform ecosystems. Irreversible AI investment and entry-deterrence argue for early action.</p></div>
+      <div class="card rv d1"><h5>Possibly overstated</h5><p>Static, symmetric, partial-equilibrium baseline. If re-absorption keeps pace (η rising toward 1), the externality may be too small to detect — a structural vulnerability, not a diagnosed crisis.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LIT + CITE ================= -->
+<section class="ch" id="lit">
+  <div class="wrap">
+    <div class="ch-head">
+      <div class="ch-num rv">11</div>
+      <div>
+        <div class="eyebrow rv">Where it sits</div>
+        <h2 class="rv d1">The literature <i>map</i></h2>
+        <p class="lede rv d2">Most excessive-automation channels distort a firm even in isolation. This one needs competition, vanishes under monopoly, and persists with highly productive AI and a planner who ignores workers.</p>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card rv"><h5>Task-based automation</h5><div class="chips"><span class="chip">Zeira 1998</span><span class="chip">Autor, Levy &amp; Murnane 2003</span><span class="chip">Acemoglu &amp; Restrepo 2018 · 2019 · 2020 · 2026</span><span class="chip">Autor et al. 2024</span><span class="chip">Acemoglu 2025</span></div></div>
+      <div class="card rv d1"><h5>Excessive automation</h5><div class="chips"><span class="chip">Beraja &amp; Zorzi 2025</span><span class="chip">Guerreiro, Rebelo &amp; Teles 2022</span><span class="chip">Costinot &amp; Werning 2023</span><span class="chip">Caosun &amp; Aral 2026</span><span class="chip">Bondi &amp; Johnson 2026</span></div></div>
+      <div class="card rv"><h5>Aggregate demand spillovers</h5><div class="chips"><span class="chip">Rosenstein-Rodan 1943</span><span class="chip">Murphy, Shleifer &amp; Vishny 1989</span><span class="chip">Cooper &amp; John 1988</span><span class="chip">Benzell et al. 2015</span><span class="chip">Korinek &amp; Stiglitz 2019</span><span class="chip">Caballero 2026</span></div></div>
+      <div class="card rv d1"><h5>AI, IS &amp; algorithmic competition</h5><div class="chips"><span class="chip">Brynjolfsson, Li &amp; Raymond 2025</span><span class="chip">Banchio &amp; Mantegazza 2022</span><span class="chip">Keppo et al. 2026a,b</span><span class="chip">Bastani &amp; Cachon 2025</span><span class="chip">Babina et al. 2024</span></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap cols">
+    <div>
+      <div class="brand" style="margin-bottom:12px"><span class="dot"></span>The AI Layoff Trap — interactive dashboard</div>
+      <p>An independent, interactive explainer of Hemenway Falk, B. &amp; Tsoukalas, G. (2026), <a href="https://arxiv.org/abs/2603.20617" target="_blank" rel="noopener">“The AI Layoff Trap,” arXiv:2603.20617</a>. All charts are recomputed in your browser from the paper's closed-form results; the GE values are from its Table B.1. Not affiliated with or endorsed by the authors. Text is a summary in our own words — consult the paper for exact statements.</p>
+      <p class="mt16">Built by <a href="https://github.com/ashishpatel26" target="_blank" rel="noopener">Ashish Patel</a>. Design: a hybrid of a near-black analytics canvas and an editorial serif voice.</p>
+    </div>
+    <div>
+      <h4 class="k">Cite the paper</h4>
+      <pre class="bib">@article{falk2026ailayoff,
+  title  = {The AI Layoff Trap},
+  author = {Hemenway Falk, Brett
+            and Tsoukalas, Gerry},
+  journal= {arXiv:2603.20617},
+  year   = {2026}
+}</pre>
+    </div>
+    <div>
+      <h4 class="k">Chapters</h4>
+      <p><a href="#paradox">Paradox</a> · <a href="#model">Model</a> · <a href="#equilibrium">Equilibrium</a> · <a href="#landscape">Landscape</a> · <a href="#dilemma">Dilemma</a> · <a href="#welfare">Welfare</a> · <a href="#policy">Policy</a> · <a href="#extensions">Stress tests</a> · <a href="#ge">GE</a> · <a href="#implications">So what</a></p>
+    </div>
+  </div>
+</footer>
+
+<div class="tip" id="tip"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
