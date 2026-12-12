@@ -350,9 +350,9 @@ function drawIn(path,dur=1400){ if(reduce) return; const L=path.node().getTotalL
   const sS=$("#pdS"),sL=$("#pdL"),sN=$("#pdN");
   const svg=d3.select("#pdArrows"); const W=640;
   const x=d3.scaleLinear().domain([0,1]).range([150,W-20]);
-  svg.append("text").attr("x",0).attr("y",30).text("private gain of automating");
-  svg.append("text").attr("x",0).attr("y",62).text("own share of loss  ℓ/N");
-  svg.append("text").attr("x",0).attr("y",94).text("total loss caused  ℓ");
+  svg.append("text").attr("x",0).attr("y",30).text("private gain s");
+  svg.append("text").attr("x",0).attr("y",62).text("own share ℓ/N");
+  svg.append("text").attr("x",0).attr("y",94).text("total loss ℓ");
   const bS=svg.append("rect").attr("x",150).attr("y",18).attr("height",16).attr("rx",3).attr("fill",C.acc);
   const bO=svg.append("rect").attr("x",150).attr("y",50).attr("height",16).attr("rx",3).attr("fill",C.trap);
   const bT=svg.append("rect").attr("x",150).attr("y",82).attr("height",16).attr("rx",3).attr("fill","none").attr("stroke",C.trap).attr("stroke-dasharray","4 3");
